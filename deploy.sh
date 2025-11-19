@@ -14,6 +14,8 @@ az deployment group create -g $RESOURCE_GROUP \
   --template-file ./main.bicep --debug   \
   --parameters vmAdminSshKey="$(cat ~/.ssh/id_rsa.pub)" vmAdminUsername=$VM_USER vmName=$VMNAME
 
+az aks update -g $RESOURCE_GROUP -n $CLUSTER --enable-gateway-api
+
 export VM_IP=$(az vm list-ip-addresses \
   --resource-group $RESOURCE_GROUP \
   --name $VMNAME \

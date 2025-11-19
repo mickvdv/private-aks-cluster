@@ -14,7 +14,7 @@ param vmSize string = 'Standard_B2as_v2'
 param nodeCount int = 1
 
 @description('The Kubernetes version for the AKS cluster.')
-param kubernetesVersion string = '1.33.2'
+param kubernetesVersion string = '1.34.0'
 
 @description('Address space for the VNet')
 param vnetAddressPrefix string = '10.1.0.0/16'
@@ -246,7 +246,7 @@ resource vnetRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01'
 }
 
 // AKS cluster using the existing vnet & aks subnet and configured as a private cluster
-resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-07-01' = {
+resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
   name: clusterName
   location: location
   identity: {
@@ -273,6 +273,19 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-07-01' = {
       subnetId: resourceId('Microsoft.Network/virtualNetworks/subnets', vnet.name, aksManagementSubnetName)
     }
 
+
+    serviceMeshProfile: {
+      mode: 'Istio'
+      istio: {
+        components: {
+          ingressGateways: [{
+            enabled: true
+            mode: 'External'
+          }]
+        }
+      }
+    } 
+    
     networkProfile: {
       networkPlugin: 'azure'
       networkPluginMode: 'overlay'
