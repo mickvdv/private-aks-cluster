@@ -62,13 +62,20 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-05-01' = {
         name: aksNodesSubnetName
         properties: {
           addressPrefix: aksNodeSubnetPrefix
-          // No delegation here; AKS will use the subnet
         }
       }
       {
         name: aksManagementSubnetName
         properties: {
           addressPrefix: aksManagementSubnetPrefix
+          delegations: [
+            {
+              name: 'aksMgmtDelegation'
+              properties: {
+                serviceName: 'Microsoft.ContainerService/managedClusters'
+              }
+            }
+          ]
         }
       }
       {
@@ -263,7 +270,20 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-07-01' = {
     kubernetesVersion: kubernetesVersion
     dnsPrefix: dnsPrefix
     nodeResourceGroup: '${resourceGroup().name}-nodes'
-
+  
+    // serviceMeshProfile: {
+    //   mode: 'Istio'
+    //   istio: {
+    //     components: {
+    //       ingressGateways: [
+    //         {
+    //           enabled: true
+    //           mode: 'External'
+    //         }
+    //       ]
+    //     }
+    //   }
+    // }
     // metricsProfile: {costAnalysis: {enabled: true}}
     
     // Make the API server private
