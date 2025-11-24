@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: workload-ingress
+  namespace: workload
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod-ingress"
+spec:
+  ingressClassName: webapprouting.kubernetes.azure.com
+  tls:
+  - hosts:
+    - workload.aks-ingress.mickvdv.nl
+    secretName: workload-aks-ingress-mickvdv-nl-tls
+  rules:
+    - host: workload.aks-ingress.mickvdv.nl
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: helloworld-svc
+              port: 
+                number: 80

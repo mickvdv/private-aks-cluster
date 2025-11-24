@@ -271,28 +271,12 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
     dnsPrefix: dnsPrefix
     nodeResourceGroup: '${resourceGroup().name}-nodes'
   
-    // serviceMeshProfile: {
-    //   mode: 'Istio'
-    //   istio: {
-    //     components: {
-    //       ingressGateways: [
-    //         {
-    //           enabled: true
-    //           mode: 'External'
-    //         }
-    //       ]
-    //     }
-    //   }
-    // }
-    // metricsProfile: {costAnalysis: {enabled: true}}
-    
     // Make the API server private
     apiServerAccessProfile: {
       enablePrivateCluster: true
       enableVnetIntegration: true
       subnetId: resourceId('Microsoft.Network/virtualNetworks/subnets', vnet.name, aksManagementSubnetName)
     }
-
 
     serviceMeshProfile: {
       mode: 'Istio'
