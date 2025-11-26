@@ -8,7 +8,7 @@ param clusterName string = 'aks-cluster'
 param dnsPrefix string = '${clusterName}-dns'
 
 @description('The VM size for the AKS cluster nodes.')
-param vmSize string = 'Standard_B2as_v2'
+param vmSize string = 'Standard_B4ps_v2'
 
 @description('The number of nodes in the default node pool.')
 param nodeCount int = 1
@@ -277,16 +277,22 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
       enableVnetIntegration: true
       subnetId: resourceId('Microsoft.Network/virtualNetworks/subnets', vnet.name, aksManagementSubnetName)
     }
+    
+    // Enable application routing add on
+    ingressProfile: {
+      webAppRouting: {enabled: true}
+    }
 
+    // Enable Istio service mesh
     serviceMeshProfile: {
       mode: 'Istio'
       istio: {
-        components: {
-          ingressGateways: [{
-            enabled: true
-            mode: 'External'
-          }]
-        }
+        // components: {
+        //   ingressGateways: [{
+        //     enabled: true
+        //     mode: 'External'
+        //   }]
+        // }
       }
     } 
     
@@ -316,9 +322,9 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
       }
     ]
     storageProfile: {
-      blobCSIDriver: { enabled: true }
-      diskCSIDriver: { enabled: true }
-      fileCSIDriver: { enabled: true }
+      blobCSIDriver: { enabled: false }
+      diskCSIDriver: { enabled: false }
+      fileCSIDriver: { enabled: false }
     }
   }
 }

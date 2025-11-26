@@ -19,7 +19,7 @@ spec:
     protocol: HTTP
     allowedRoutes:
       namespaces:
-        from: Same
+        from: All
   - name: https # Only serves traffic on valid TLS cert
     port: 443
     protocol: HTTPS
@@ -30,7 +30,7 @@ spec:
     tls:
       mode: Terminate
       certificateRefs:
-      - name: aks-gateway-tls-cert
+      - name: wildcard-aks-gateway-mickvdv-nl-tls-cert
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -38,6 +38,8 @@ metadata:
   name: http
   namespace: workload
 spec:
+  hostnames:
+  - "workload.aks-gateway.mickvdv.nl"
   parentRefs:
   - name: platform-gateway
     namespace: platform-gateway

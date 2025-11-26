@@ -1,7 +1,8 @@
 #!/bin/bash
 set -e
+set -x
 
-export RESOURCE_GROUP="aks-cluster"
+export RESOURCE_GROUP="aks-cluster-3"
 export LOCATION="swedencentral"
 export CLUSTER="aks-cluster"
 export VMNAME="${CLUSTER}-jumpvm"
@@ -54,3 +55,18 @@ kubectl config use-context $CLUSTER
 kubectl get nodes
 
 echo "Deployment completed successfully."
+
+helm upgrade --install --wait \
+  cert-manager oci://quay.io/jetstack/charts/cert-manager \
+  --version v1.19.1 \
+  --namespace cert-manager \
+  --create-namespace \
+  --set crds.enabled=true \
+  --set config.enableGatewayAPI=true \
+  --timeout 120s
+
+kubectl apply -f cert-manager/cluster-issuer.yaml
+
+echo "Installed cert-manager and ClusterIssuer."
+
+kubectl annotate service nginx -n app-routing-system external-dns.alpha.kubernetes.io/hostname="\*.ingress.mickvdv.nl" --overwrite
