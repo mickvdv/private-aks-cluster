@@ -306,7 +306,7 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
       dnsServiceIP: '10.128.0.10'
       podCidr: '10.129.0.0/16'
     }
-
+ 
     agentPoolProfiles: [
       {
         name: 'smallpool'
@@ -319,11 +319,12 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
         count: nodeCount
         vmSize: vmSize
         enableAutoScaling: false
+        enableEncryptionAtHost: true
       }
     ]
     storageProfile: {
       blobCSIDriver: { enabled: false }
-      diskCSIDriver: { enabled: false }
+      diskCSIDriver: { enabled: true }
       fileCSIDriver: { enabled: false }
     }
   }

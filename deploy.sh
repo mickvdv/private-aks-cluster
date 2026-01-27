@@ -2,7 +2,7 @@
 set -e
 set -x
 
-export RESOURCE_GROUP="aks-cluster-3"
+export RESOURCE_GROUP="aks-cluster-1"
 export LOCATION="swedencentral"
 export CLUSTER="aks-cluster"
 export VMNAME="${CLUSTER}-jumpvm"
@@ -69,4 +69,5 @@ kubectl apply -f cert-manager/cluster-issuer.yaml
 
 echo "Installed cert-manager and ClusterIssuer."
 
-kubectl annotate service nginx -n app-routing-system external-dns.alpha.kubernetes.io/hostname="\*.ingress.mickvdv.nl" --overwrite
+kubectl annotate service nginx -n app-routing-system external-dns.alpha.kubernetes.io/hostname="*.aks-ingress.mickvdv.nl" --overwrite
+kubectl annotate svc platform-gateway-istio -n platform-gateway external-dns.alpha.kubernetes.io/hostname="*.aks-gateway.mickvdv.nl" --overwrite

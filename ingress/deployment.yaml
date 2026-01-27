@@ -19,8 +19,14 @@ spec:
         app: helloworld
     spec:
       containers:
-      - name: helloworld
-        image: nginxdemos/hello:latest
+      - name: busybox
+        image: busybox
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            while true; do
+              echo -ne "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n" | nc -l -p 80;
+            done
         ports:
         - containerPort: 80
 ---

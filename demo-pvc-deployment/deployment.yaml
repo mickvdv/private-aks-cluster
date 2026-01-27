@@ -1,0 +1,45 @@
+# namespace pvc-demo
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pvc-demo
+---
+# persistent volume claim
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: demo-pvc
+  namespace: pvc-demo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+# deployment using the pvc
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-deployment
+  namespace: pvc-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-app
+  template:
+    metadata:
+      labels:
+        app: demo-app
+    spec:
+      containers:
+        - name: demo-container
+          image: nginx:latest
+          volumeMounts:
+            - mountPath: "/usr/share/nginx/html"
+              name: demo-volume
+      volumes:
+        - name: demo-volume
+          persistentVolumeClaim:
+            claimName: demo-pvc
