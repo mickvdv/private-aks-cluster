@@ -28,8 +28,8 @@ param aksManagementSubnetPrefix string = '10.1.2.0/24'
 @description('Jumpbox subnet prefix')
 param vmSubnetPrefix string = '10.1.3.0/24'
 
-@description('Egress subnet prefix')
-param egressSubnetPrefix string = '10.1.4.0/24'
+// @description('Egress subnet prefix')
+// param egressSubnetPrefix string = '10.1.4.0/24'
 
 @description('Linux VM admin username')
 param vmAdminUsername string = 'azureuser'
@@ -47,7 +47,7 @@ param vmSizePublic string = 'Standard_B1ls'
 var vnetName = '${clusterName}-vnet'
 var aksNodesSubnetName = 'aks-nodes-subnet'
 var vmSubnetName = 'vm-subnet'
-var egressSubnetName = 'egress-subnet'
+// var egressSubnetName = 'egress-subnet'
 var aksManagementSubnetName = 'aks-mgmt-subnet'
 var vmNicName = '${vmName}-nic'
 var vmPipName = '${vmName}-pip'
@@ -88,12 +88,12 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-05-01' = {
           addressPrefix: vmSubnetPrefix
         }
       }
-      {
-        name: egressSubnetName
-        properties: {
-          addressPrefix: egressSubnetPrefix
-        }
-      }
+      // {
+      //   name: egressSubnetName
+      //   properties: {
+      //     addressPrefix: egressSubnetPrefix
+      //   }
+      // }
     ]
   }
 }
@@ -321,9 +321,9 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-10-02-previ
       serviceCidr: '10.128.0.0/16'
       dnsServiceIP: '10.128.0.10'
       podCidr: '10.129.0.0/16'
-      staticEgressGatewayProfile: {
-        enabled: true
-      }
+      // staticEgressGatewayProfile: {
+      //   enabled: true
+      // }
     }
 
     agentPoolProfiles: [
@@ -340,20 +340,20 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-10-02-previ
         enableAutoScaling: false
         enableEncryptionAtHost: true
       }
-      {
-        name: 'gateway1'
-        osType: 'Linux'
-        osSKU: 'AzureLinux'
-        mode: 'Gateway'
-        orchestratorVersion: kubernetesVersion
-        type: 'VirtualMachineScaleSets'
-        vnetSubnetID: resourceId('Microsoft.Network/virtualNetworks/subnets', vnet.name, egressSubnetName)
-        count: 5
-        vmSize: 'Standard_B2s'
-        gatewayProfile: { publicIPPrefixSize: 28 }
-        enableAutoScaling: false
-        enableEncryptionAtHost: true
-      }
+      // {
+      //   name: 'gateway1'
+      //   osType: 'Linux'
+      //   osSKU: 'AzureLinux'
+      //   mode: 'Gateway'
+      //   orchestratorVersion: kubernetesVersion
+      //   type: 'VirtualMachineScaleSets'
+      //   vnetSubnetID: resourceId('Microsoft.Network/virtualNetworks/subnets', vnet.name, egressSubnetName)
+      //   count: 2
+      //   vmSize: 'Standard_B2s'
+      //   gatewayProfile: { publicIPPrefixSize: 31 }
+      //   enableAutoScaling: false
+      //   enableEncryptionAtHost: true
+      // }
     ]
     storageProfile: {
       blobCSIDriver: { enabled: false }

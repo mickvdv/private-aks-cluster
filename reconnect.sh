@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-export RESOURCE_GROUP="aks-cluster-3"
+export RESOURCE_GROUP="aks-cluster-2"
 export LOCATION="swedencentral"
 export CLUSTER="aks-cluster"
 export VMNAME="${CLUSTER}-jumpvm"

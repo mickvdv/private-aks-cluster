@@ -1,0 +1,8 @@
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config
+  namespace: workload-namespace
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false

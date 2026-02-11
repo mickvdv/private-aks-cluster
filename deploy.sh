@@ -15,18 +15,6 @@ az deployment group create -g $RESOURCE_GROUP \
   --template-file ./main.bicep --debug   \
   --parameters vmAdminSshKey="$(cat ~/.ssh/id_ed25519.pub)" vmAdminUsername=$VM_USER vmName=$VMNAME
 
-# az aks update -g $RESOURCE_GROUP -n $CLUSTER --enable-gateway-api 
-
-# az aks update -g $RESOURCE_GROUP -n $CLUSTER --enable-static-egress-gateway
-
-# az aks nodepool add --cluster-name $CLUSTER \
-#   --name gateway1 \
-#   --resource-group $RESOURCE_GROUP \
-#   --mode gateway \
-#   --node-count 2 \
-#   --vm-size Standard_B2s \
-#   --gateway-prefix-size 31
-
 export VM_IP=$(az vm list-ip-addresses \
   --resource-group $RESOURCE_GROUP \
   --name $VMNAME \
