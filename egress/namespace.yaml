@@ -1,0 +1,11 @@
+# namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mkp-gateway
+---
+# namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mkp-workload

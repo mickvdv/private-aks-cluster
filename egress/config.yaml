@@ -1,0 +1,188 @@
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-1
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-2
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-3
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-4
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-5
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-6
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-7
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-8
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-10
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-11
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-12
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-13
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-14
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-15
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-16
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-17
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-18
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-19
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-20
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway1
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-21
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway
+  provisionPublicIps: false
+---
+apiVersion: egressgateway.kubernetes.azure.com/v1alpha1
+kind: StaticGatewayConfiguration
+metadata:
+  name: gateway-config-22
+  namespace: mkp-gateway
+spec:
+  gatewayNodepoolName: gateway
+  provisionPublicIps: false

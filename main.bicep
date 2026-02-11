@@ -25,8 +25,11 @@ param aksNodeSubnetPrefix string = '10.1.1.0/24'
 @description('AKS management subnet prefix')
 param aksManagementSubnetPrefix string = '10.1.2.0/24'
 
-@description('Jumbox subnet prefix')
+@description('Jumpbox subnet prefix')
 param vmSubnetPrefix string = '10.1.3.0/24'
+
+@description('Egress subnet prefix')
+param egressSubnetPrefix string = '10.1.4.0/24'
 
 @description('Linux VM admin username')
 param vmAdminUsername string = 'azureuser'
@@ -44,6 +47,7 @@ param vmSizePublic string = 'Standard_B1ls'
 var vnetName = '${clusterName}-vnet'
 var aksNodesSubnetName = 'aks-nodes-subnet'
 var vmSubnetName = 'vm-subnet'
+var egressSubnetName = 'egress-subnet'
 var aksManagementSubnetName = 'aks-mgmt-subnet'
 var vmNicName = '${vmName}-nic'
 var vmPipName = '${vmName}-pip'
@@ -82,6 +86,12 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-05-01' = {
         name: vmSubnetName
         properties: {
           addressPrefix: vmSubnetPrefix
+        }
+      }
+      {
+        name: egressSubnetName
+        properties: {
+          addressPrefix: egressSubnetPrefix
         }
       }
     ]
@@ -234,7 +244,6 @@ resource virtualMachine 'Microsoft.Compute/virtualMachines@2025-04-01' = {
   }
 }
 
-
 // Create User Assigned Managed Identity for AKS
 resource aksIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
   name: '${clusterName}-uami'
@@ -246,14 +255,17 @@ resource vnetRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01'
   name: guid(vnet.id, 'NetworkContributorRole')
   scope: vnet
   properties: {
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4d97b98b-1d4f-4787-a291-c67834d212e7') // Network Contributor
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      '4d97b98b-1d4f-4787-a291-c67834d212e7'
+    ) // Network Contributor
     principalId: aksIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
 
 // AKS cluster using the existing vnet & aks subnet and configured as a private cluster
-resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
+resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-10-02-preview' = {
   name: clusterName
   location: location
   identity: {
@@ -270,17 +282,21 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
     kubernetesVersion: kubernetesVersion
     dnsPrefix: dnsPrefix
     nodeResourceGroup: '${resourceGroup().name}-nodes'
-  
+
     // Make the API server private
     apiServerAccessProfile: {
       enablePrivateCluster: true
       enableVnetIntegration: true
       subnetId: resourceId('Microsoft.Network/virtualNetworks/subnets', vnet.name, aksManagementSubnetName)
     }
-    
+
     // Enable application routing add on
     ingressProfile: {
-      webAppRouting: {enabled: true}
+      webAppRouting: { enabled: true }
+      gatewayAPI: {
+        installation: 'Standard'
+        // mode: 'External'
+      }
     }
 
     // Enable Istio service mesh
@@ -291,11 +307,11 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
         //   ingressGateways: [{
         //     enabled: true
         //     mode: 'External'
-        //   }]
+        //   }]https://instances.vantage.sh/azure?id=ea4e068de3a0516f70a955f5e62c947ff041fbd3
         // }
       }
-    } 
-    
+    }
+
     networkProfile: {
       networkPlugin: 'azure'
       networkPluginMode: 'overlay'
@@ -305,8 +321,11 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
       serviceCidr: '10.128.0.0/16'
       dnsServiceIP: '10.128.0.10'
       podCidr: '10.129.0.0/16'
+      staticEgressGatewayProfile: {
+        enabled: true
+      }
     }
- 
+
     agentPoolProfiles: [
       {
         name: 'smallpool'
@@ -318,6 +337,20 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
         vnetSubnetID: resourceId('Microsoft.Network/virtualNetworks/subnets', vnet.name, aksNodesSubnetName)
         count: nodeCount
         vmSize: vmSize
+        enableAutoScaling: false
+        enableEncryptionAtHost: true
+      }
+      {
+        name: 'gateway1'
+        osType: 'Linux'
+        osSKU: 'AzureLinux'
+        mode: 'Gateway'
+        orchestratorVersion: kubernetesVersion
+        type: 'VirtualMachineScaleSets'
+        vnetSubnetID: resourceId('Microsoft.Network/virtualNetworks/subnets', vnet.name, egressSubnetName)
+        count: 5
+        vmSize: 'Standard_B2s'
+        gatewayProfile: { publicIPPrefixSize: 28 }
         enableAutoScaling: false
         enableEncryptionAtHost: true
       }

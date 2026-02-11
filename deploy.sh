@@ -2,20 +2,30 @@
 set -e
 set -x
 
-export RESOURCE_GROUP="aks-cluster-1"
+export RESOURCE_GROUP="aks-cluster"
 export LOCATION="swedencentral"
 export CLUSTER="aks-cluster"
 export VMNAME="${CLUSTER}-jumpvm"
 export VM_USER="azureuser"
 export LOCAL_PORT=6443
 
-az group create --name $RESOURCE_GROUP --location $LOCATION
+az group create --name $RESOURCE_GROUP --location $LOCATION 
 
 az deployment group create -g $RESOURCE_GROUP \
   --template-file ./main.bicep --debug   \
-  --parameters vmAdminSshKey="$(cat ~/.ssh/id_rsa.pub)" vmAdminUsername=$VM_USER vmName=$VMNAME
+  --parameters vmAdminSshKey="$(cat ~/.ssh/id_ed25519.pub)" vmAdminUsername=$VM_USER vmName=$VMNAME
 
-az aks update -g $RESOURCE_GROUP -n $CLUSTER --enable-gateway-api
+# az aks update -g $RESOURCE_GROUP -n $CLUSTER --enable-gateway-api 
+
+# az aks update -g $RESOURCE_GROUP -n $CLUSTER --enable-static-egress-gateway
+
+# az aks nodepool add --cluster-name $CLUSTER \
+#   --name gateway1 \
+#   --resource-group $RESOURCE_GROUP \
+#   --mode gateway \
+#   --node-count 2 \
+#   --vm-size Standard_B2s \
+#   --gateway-prefix-size 31
 
 export VM_IP=$(az vm list-ip-addresses \
   --resource-group $RESOURCE_GROUP \
@@ -55,19 +65,3 @@ kubectl config use-context $CLUSTER
 kubectl get nodes
 
 echo "Deployment completed successfully."
-
-helm upgrade --install --wait \
-  cert-manager oci://quay.io/jetstack/charts/cert-manager \
-  --version v1.19.1 \
-  --namespace cert-manager \
-  --create-namespace \
-  --set crds.enabled=true \
-  --set config.enableGatewayAPI=true \
-  --timeout 120s
-
-kubectl apply -f cert-manager/cluster-issuer.yaml
-
-echo "Installed cert-manager and ClusterIssuer."
-
-kubectl annotate service nginx -n app-routing-system external-dns.alpha.kubernetes.io/hostname="*.aks-ingress.mickvdv.nl" --overwrite
-kubectl annotate svc platform-gateway-istio -n platform-gateway external-dns.alpha.kubernetes.io/hostname="*.aks-gateway.mickvdv.nl" --overwrite
