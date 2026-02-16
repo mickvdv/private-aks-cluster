@@ -8,7 +8,7 @@ param clusterName string = 'aks-cluster'
 param dnsPrefix string = '${clusterName}-dns'
 
 @description('The VM size for the AKS cluster nodes.')
-param vmSize string = 'Standard_B4ps_v2'
+param vmSize string = 'Standard_B4as_v2'
 
 @description('The number of nodes in the default node pool.')
 param nodeCount int = 1
@@ -24,6 +24,9 @@ param aksNodeSubnetPrefix string = '10.1.1.0/24'
 
 @description('AKS management subnet prefix')
 param aksManagementSubnetPrefix string = '10.1.2.0/24'
+
+@description('Address subnet for ALB')
+param albSubnetPrefix string = '10.1.4.0/24'
 
 @description('Jumbox subnet prefix')
 param vmSubnetPrefix string = '10.1.3.0/24'
@@ -44,6 +47,7 @@ param vmSizePublic string = 'Standard_B1ls'
 var vnetName = '${clusterName}-vnet'
 var aksNodesSubnetName = 'aks-nodes-subnet'
 var vmSubnetName = 'vm-subnet'
+var albSubnetName = 'alb-subnet'
 var aksManagementSubnetName = 'aks-mgmt-subnet'
 var vmNicName = '${vmName}-nic'
 var vmPipName = '${vmName}-pip'
@@ -82,6 +86,12 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-05-01' = {
         name: vmSubnetName
         properties: {
           addressPrefix: vmSubnetPrefix
+        }
+      }
+      {
+        name: albSubnetName
+        properties: {
+          addressPrefix: albSubnetPrefix
         }
       }
     ]
@@ -278,23 +288,6 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
       subnetId: resourceId('Microsoft.Network/virtualNetworks/subnets', vnet.name, aksManagementSubnetName)
     }
     
-    // Enable application routing add on
-    ingressProfile: {
-      webAppRouting: {enabled: true}
-    }
-
-    // Enable Istio service mesh
-    serviceMeshProfile: {
-      mode: 'Istio'
-      istio: {
-        // components: {
-        //   ingressGateways: [{
-        //     enabled: true
-        //     mode: 'External'
-        //   }]
-        // }
-      }
-    } 
     
     networkProfile: {
       networkPlugin: 'azure'

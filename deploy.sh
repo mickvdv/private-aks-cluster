@@ -2,8 +2,8 @@
 set -e
 set -x
 
-export RESOURCE_GROUP="aks-cluster-1"
-export LOCATION="swedencentral"
+export RESOURCE_GROUP="aks-cluster-2"
+export LOCATION="germanywestcentral"
 export CLUSTER="aks-cluster"
 export VMNAME="${CLUSTER}-jumpvm"
 export VM_USER="azureuser"
@@ -13,9 +13,15 @@ az group create --name $RESOURCE_GROUP --location $LOCATION
 
 az deployment group create -g $RESOURCE_GROUP \
   --template-file ./main.bicep --debug   \
-  --parameters vmAdminSshKey="$(cat ~/.ssh/id_rsa.pub)" vmAdminUsername=$VM_USER vmName=$VMNAME
+  --parameters vmAdminSshKey="$(cat ~/.ssh/id_ed25519.pub)" vmAdminUsername=$VM_USER vmName=$VMNAME
 
-az aks update -g $RESOURCE_GROUP -n $CLUSTER --enable-gateway-api
+az aks update \
+    --resource-group $RESOURCE_GROUP \
+    --name $CLUSTER \
+    --enable-oidc-issuer \
+    --enable-workload-identity \
+    --enable-gateway-api \
+    --enable-application-load-balancer
 
 export VM_IP=$(az vm list-ip-addresses \
   --resource-group $RESOURCE_GROUP \
@@ -63,11 +69,58 @@ helm upgrade --install --wait \
   --create-namespace \
   --set crds.enabled=true \
   --set config.enableGatewayAPI=true \
-  --timeout 120s
+  --timeout 180s
 
 kubectl apply -f cert-manager/cluster-issuer.yaml
 
 echo "Installed cert-manager and ClusterIssuer."
 
-kubectl annotate service nginx -n app-routing-system external-dns.alpha.kubernetes.io/hostname="*.aks-ingress.mickvdv.nl" --overwrite
-kubectl annotate svc platform-gateway-istio -n platform-gateway external-dns.alpha.kubernetes.io/hostname="*.aks-gateway.mickvdv.nl" --overwrite
+kubectl apply -f ingress/deployment.yaml
+
+kubectl apply -f ~/code/private/secrets/deploy-external-dns.yaml
+
+# kubectl annotate svc platform-gateway-istio -n platform-gateway external-dns.alpha.kubernetes.io/hostname="*.aks-gateway.mickvdv.nl" --overwrite
+
+# Configure AGC
+
+ALB_SUBNET_ID=$(az network vnet subnet show --name 'alb-subnet' \
+   --resource-group $RESOURCE_GROUP \
+   --vnet-name $CLUSTER-vnet --query '[id]' --output tsv)
+
+export IDENTITY_RESOURCE_NAME='azure-alb-identity'
+
+MC_RESOURCE_GROUP=$(az aks show --name $CLUSTER --resource-group $RESOURCE_GROUP \
+   --query "nodeResourceGroup" -otsv | tr -d '\r')
+
+mcResourceGroupId=$(az group show --name $MC_RESOURCE_GROUP --query id -otsv)
+principalId=$(az identity show -g $RESOURCE_GROUP -n $IDENTITY_RESOURCE_NAME --query principalId -otsv)
+
+# Delegate AppGw for Containers Configuration Manager role to AKS Managed Cluster RG
+az role assignment create --assignee-object-id $principalId \
+  --assignee-principal-type ServicePrincipal \
+  --scope $mcResourceGroupId --role "fbc52c3f-28ad-4303-a892-8a056630b8f1"
+
+# Delegate Network Contributor permission for join to association subnet
+az role assignment create --assignee-object-id $principalId \
+  --assignee-principal-type ServicePrincipal \
+  --scope $ALB_SUBNET_ID --role "4d97b98b-1d4f-4787-a291-c67834d212e7"
+
+# Configure the ApplicationLoadBalancer
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: alb-test-infra
+---
+apiVersion: alb.networking.azure.io/v1
+kind: ApplicationLoadBalancer
+metadata:
+  name: alb-test
+  namespace: alb-test-infra
+spec:
+  associations:
+  - $ALB_SUBNET_ID
+EOF
+
+echo "Status of the ALB"
+kubectl get applicationloadbalancer alb-test -n alb-test-infra -o yaml -w
